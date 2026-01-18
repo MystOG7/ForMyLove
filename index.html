@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Wifey</title>
+    <style>
+        /* --- Page Layout --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to top, #6fa8dc, #c9eaf3); /* Realistic Sky */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .garden {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 20px;
+        }
+
+        /* --- The Sunflower Structure --- */
+        .sunflower {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Move the whole flower up a bit so we can see the text */
+            margin-bottom: 10vh; 
+        }
+
+        /* --- The Stem --- */
+        .stem {
+            width: 20px;
+            /* Textured realistic green */
+            background: linear-gradient(90deg, #2d5a27, #4a8f3c, #2d5a27);
+            height: 0; /* Starts hidden */
+            border-radius: 5px;
+            z-index: 1;
+            position: relative;
+            animation: growStem 3s ease-out forwards;
+            box-shadow: inset 2px 0 5px rgba(0,0,0,0.3);
+        }
+
+        /* Leaves */
+        .leaf {
+            position: absolute;
+            width: 0;
+            height: 0;
+            background: linear-gradient(45deg, #4a8f3c, #2d5a27);
+            border-radius: 0 80px 0 80px;
+            z-index: 0;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            opacity: 0;
+        }
+
+        .leaf.left {
+            left: -60px;
+            top: 40%;
+            transform: rotate(-25deg);
+            animation: growLeafLeft 1s ease-out forwards 1.5s;
+        }
+
+        .leaf.right {
+            right: -60px;
+            top: 55%;
+            transform: rotate(25deg) scaleX(-1);
+            animation: growLeafRight 1s ease-out forwards 2s;
+        }
+
+        /* --- The Flower Head --- */
+        .flower-head {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform: scale(0); /* Starts hidden */
+            animation: bloomHead 2s cubic-bezier(0.4, 0, 0.2, 1) forwards 3s;
+            z-index: 2;
+        }
+
+        /* --- The Center Disk (The Brown Circle) --- */
+        .disk {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, #3e2723 40%, #1a100c 100%);
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            /* Creating the "seed" texture */
+            background-image: 
+                radial-gradient(#5d4037 15%, transparent 16%),
+                radial-gradient(#4e342e 15%, transparent 16%);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+
+        /* --- The Petals --- */
+        /* We use a container to rotate them easily */
+        .petals-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: gentleSway 5s infinite ease-in-out;
+        }
+
+        .petal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 35px;
+            height: 140px; /* Long realistic petals */
+            background: linear-gradient(to top, #ff8f00, #ffca28);
+            border-radius: 50% 50% 10% 10%; /* Tapered shape */
+            transform-origin: center bottom; /* Rotate from center */
+            margin-left: -17.5px; /* Center horizontal */
+            margin-top: -140px; /* Pull up so bottom is at center */
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+
+        /* Second layer of petals (darker, behind) for density */
+        .petal-back {
+            z-index: 4;
+            background: linear-gradient(to top, #e65100, #ffa000);
+            width: 40px;
+            height: 135px;
+            margin-left: -20px;
+            margin-top: -135px;
+        }
+
+        /* --- The Text on Petals --- */
+        .petal-text {
+            position: absolute;
+            bottom: 10px; /* Start near the brown center */
+            left: 50%;
+            transform: translateX(-50%) rotate(180deg); /* Text reads outwards */
+            width: 200px; /* Allow text to extend out */
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #4a148c; /* Dark contrast color */
+            text-shadow: 0px 0px 3px rgba(255, 255, 255, 0.8);
+            opacity: 0; /* Hidden until bloom finishes */
+            writing-mode: vertical-rl; /* Makes text run along the petal length */
+            text-orientation: mixed;
+            pointer-events: none;
+            font-family: 'Verdana', sans-serif;
+            letter-spacing: 1px;
+            padding-top: 15px;
+        }
+
+        /* --- Animations --- */
+        @keyframes growStem {
+            0% { height: 0; }
+            100% { height: 50vh; }
+        }
+
+        @keyframes growLeafLeft {
+            0% { width: 0; height: 0; opacity: 0; }
+            100% { width: 80px; height: 50px; opacity: 1; }
+        }
+
+        @keyframes growLeafRight {
+            0% { width: 0; height: 0; opacity: 0; }
+            100% { width: 80px; height: 50px; opacity: 1; }
+        }
+
+        @keyframes bloomHead {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes revealText {
+            0% { opacity: 0; transform: translateX(-50%) rotate(180deg) translateY(10px); }
+            100% { opacity: 1; transform: translateX(-50%) rotate(180deg) translateY(0); }
+        }
+        
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        /* Responsive text for mobile */
+        @media (max-width: 600px) {
+            .flower-head { transform: scale(0.85); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="garden">
+        <div class="sunflower">
+            <div class="flower-head" id="flowerHead">
+                <div class="disk"></div>
+                </div>
+
+            <div class="stem">
+                <div class="leaf left"></div>
+                <div class="leaf right"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- YOUR MESSAGES HERE ---
+        // These will appear on the petals
+        const messages = [
+            "You're the most beautiful girl",
+            "I love you so much",
+            "You are my sunshine",
+            "My Wifey",
+            "You're the Prettiest",
+            "Forever yours",
+            "My happiness",
+            "Beautiful soul",
+            "Love of my life",
+            "My everything",
+            "Gorgeous",
+            "Perfect"
+        ];
+
+        const flowerHead = document.getElementById('flowerHead');
+        const numPetals = 24; // Dense flower
+        const angleStep = 360 / numPetals;
+
+        // Function to build the realistic flower
+        function createFlower() {
+            
+            // 1. Create Back Layer Petals (Darker, adds depth)
+            for (let i = 0; i < numPetals; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal', 'petal-back');
+                // Offset rotation slightly so they peek between front petals
+                const angle = (i * angleStep) + (angleStep / 2);
+                petal.style.transform = `rotate(${angle}deg)`;
+                flowerHead.appendChild(petal);
+            }
+
+            // 2. Create Front Layer Petals (Brighter, holds text)
+            for (let i = 0; i < numPetals; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                const angle = i * angleStep;
+                petal.style.transform = `rotate(${angle}deg)`;
+                
+                // Add text to every 2nd or 3rd petal to avoid overcrowding
+                // We use modulo (%) to pick petals. 
+                // Using messages[i % messages.length] cycles through your list.
+                if (i % 2 === 0) { 
+                    const msgIndex = (i / 2) % messages.length;
+                    const textSpan = document.createElement('span');
+                    textSpan.classList.add('petal-text');
+                    textSpan.innerText = messages[msgIndex];
+                    
+                    // Delay the text appearing until the flower blooms (approx 5s total)
+                    textSpan.style.animation = `revealText 1s ease-out forwards ${5 + (i * 0.1)}s`;
+                    
+                    petal.appendChild(textSpan);
+                }
+
+                flowerHead.appendChild(petal);
+            }
+        }
+
+        createFlower();
+    </script>
+</body>
+</html>
+
